@@ -7,24 +7,37 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
-import { useQueryStates } from "nuqs";
-import { sortOptions, sortParser } from "@/features/ticket/utils";
 
-type SortSelectProps = {
-  options: { sortKey: string; sortValue: string; label: string }[];
+export type SortSelectOptions = {
+  sortKey: string;
+  sortValue: string;
+  label: string;
 };
 
-export const SortSelect = ({ options }: SortSelectProps) => {
-  const [sort, setSort] = useQueryStates(sortParser, sortOptions);
+type SortObject = {
+  sortKey: string;
+  sortValue: string;
+};
 
+export type SortSelectProps = {
+  options: SortSelectOptions[];
+  onValueChange: ({ sortKey, sortValue }: SortObject) => void;
+  value: SortObject;
+};
+
+export const SortSelect = ({
+  options,
+  onValueChange,
+  value,
+}: SortSelectProps) => {
   const handleSort = (compositeKey: string) => {
     const [sortKey, sortValue] = compositeKey.split("_");
-    setSort({ sortKey, sortValue });
+    onValueChange({ sortKey, sortValue });
   };
 
   return (
     <Select
-      defaultValue={sort.sortKey + "_" + sort.sortValue}
+      defaultValue={value.sortKey + "_" + value.sortValue}
       onValueChange={handleSort}
     >
       <SelectTrigger>
