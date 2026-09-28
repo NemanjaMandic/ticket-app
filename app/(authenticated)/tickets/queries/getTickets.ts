@@ -5,7 +5,6 @@ export const getTickets = async (
   userId: string | undefined,
   searchParams: ParsedSearchParams,
 ) => {
-  // const resolvedSearchParams = await searchParams;
   const where = {
     userId,
     title: {
