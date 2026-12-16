@@ -2,8 +2,6 @@ import { CardCompact } from "@/features/components/CardCompact";
 import { getTicket } from "../../queries/getTicket";
 import { NotFound } from "@/features/components/NotFound/NotFound";
 import { TicketForm } from "@/features/ticket/components/TicketForm";
-import { getAuth } from "@/features/auth/queries/getAuth";
-import { isOwner } from "@/features/auth/utils/isOwner";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { homePath, ticketPath } from "@/app/utils/paths";
 import { Separator } from "@/components/ui/separator";
@@ -15,13 +13,10 @@ type EditTicketPageProps = {
 };
 
 export default async function EditTicketPage({ params }: EditTicketPageProps) {
-  const { user } = await getAuth();
   const { ticketId } = await params;
   const ticketToEdit = await getTicket(ticketId);
 
-  const isTicketOwner = isOwner(user, ticketToEdit);
-
-  if (!ticketToEdit || !isTicketOwner) {
+  if (!ticketToEdit || !ticketToEdit.idOwner) {
     return <NotFound />;
   }
 

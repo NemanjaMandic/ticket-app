@@ -1,19 +1,15 @@
 import { CardCompact } from "@/features/components/CardCompact";
 import { CommentCreateForm } from "./CommentCreateForm";
-import { getComments } from "../queries/getComments";
 import { CommentItem } from "./CommentItem";
-import { getAuthOrRedirect } from "@/app/(authenticated)/tickets/queries/getAuthOrRedirect";
 import { CommentDeleteButton } from "./CommentDeleteButton";
-import { isOwner } from "@/features/auth/utils/isOwner";
-import { getAuth } from "@/features/auth/queries/getAuth";
+import { CommentWithMetadata } from "../types";
 
 type CommentsProps = {
   ticketId: string;
+  comments?: CommentWithMetadata[];
 };
 
-export const Comments = async ({ ticketId }: CommentsProps) => {
-  const comments = await getComments(ticketId);
-  const { user } = await getAuth();
+export const Comments = ({ ticketId, comments = [] }: CommentsProps) => {
   return (
     <>
       <CardCompact
@@ -27,7 +23,7 @@ export const Comments = async ({ ticketId }: CommentsProps) => {
             key={comment.id}
             comment={comment}
             buttons={[
-              ...(isOwner(user, comment)
+              ...(comment.idOwner
                 ? [<CommentDeleteButton key="0" id={comment.id} />]
                 : []),
             ]}

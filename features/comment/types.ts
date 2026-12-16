@@ -6,4 +6,4 @@ export type CommentWithMetadata = Prisma.CommentGetPayload<{
       select: { username: true };
     };
   };
-}>;
+}> & { idOwner: boolean | null | undefined };

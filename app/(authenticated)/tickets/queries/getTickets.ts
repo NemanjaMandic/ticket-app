@@ -1,3 +1,5 @@
+import { getAuth } from "@/features/auth/queries/getAuth";
+import { isOwner } from "@/features/auth/utils/isOwner";
 import { ParsedSearchParams } from "@/features/ticket/utils";
 import { prisma } from "@/lib/prisma";
 
@@ -5,6 +7,7 @@ export const getTickets = async (
   userId: string | undefined,
   searchParams: ParsedSearchParams,
 ) => {
+  const { user } = await getAuth();
   const where = {
     userId,
     title: {
@@ -38,7 +41,10 @@ export const getTickets = async (
   ]);
 
   return {
-    list: tickets,
+    list: tickets.map((ticket) => ({
+      ...ticket,
+      idOwner: isOwner(user, ticket),
+    })),
     metadata: {
       count,
       hasNextPage: count > skip + take,

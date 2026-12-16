@@ -1,7 +1,10 @@
+import { getAuth } from "@/features/auth/queries/getAuth";
+import { isOwner } from "@/features/auth/utils/isOwner";
 import { prisma } from "@/lib/prisma";
 
 export const getTicket = async (id: string) => {
-  return await prisma.ticket.findUnique({
+  const { user } = await getAuth();
+  const ticket = await prisma.ticket.findUnique({
     where: { id },
     include: {
       user: {
@@ -11,4 +14,11 @@ export const getTicket = async (id: string) => {
       },
     },
   });
+  if (!ticket) {
+    return null;
+  }
+  return {
+    ...ticket,
+    idOwner: isOwner(user, ticket),
+  };
 };

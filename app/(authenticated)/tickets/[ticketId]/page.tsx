@@ -5,6 +5,8 @@ import { RedirectToast } from "@/components/redirect-toast";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { homePath } from "@/app/utils/paths";
 import { Separator } from "@/components/ui/separator";
+import { getComments } from "@/features/comment/queries/getComments";
+import { Comments } from "@/features/comment/components/Comments";
 
 type TicketPageProps = {
   params: Promise<{
@@ -15,7 +17,13 @@ type TicketPageProps = {
 export default async function TicketPage({ params }: TicketPageProps) {
   const { ticketId } = await params;
 
-  const foundTicket = await getTicket(ticketId);
+  const ticketPromise = await getTicket(ticketId);
+  const commentsPromise = await getComments(ticketId);
+
+  const [foundTicket, comments] = await Promise.all([
+    ticketPromise,
+    commentsPromise,
+  ]);
 
   if (!foundTicket) {
     return <NotFound />;
@@ -30,7 +38,11 @@ export default async function TicketPage({ params }: TicketPageProps) {
       />
       <Separator />
       <div className="flex justify-center animate-fade-from-top">
-        <TicketItem ticket={foundTicket} isDetail />
+        <TicketItem
+          ticket={foundTicket}
+          comments={<Comments ticketId={ticketId} comments={comments} />}
+          isDetail
+        />
       </div>
       <RedirectToast />
     </div>

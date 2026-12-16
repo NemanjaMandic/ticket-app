@@ -15,25 +15,28 @@ import { TicketMoreMenu } from "@/components/ticket-more-menu";
 
 import { LucideMoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getAuth } from "@/features/auth/queries/getAuth";
-import { isOwner } from "@/features/auth/utils/isOwner";
-import { Comments } from "@/features/comment/components/Comments";
+import { format } from "date-fns/format";
 
 export type TicketProps = {
   ticket: Prisma.TicketGetPayload<{
     include: { user: { select: { username: true } } };
-  }>;
+  }> & { idOwner: boolean | null | undefined };
+  comments?: React.ReactNode;
   isDetail?: boolean;
 };
 
-export const TicketItem = async ({ ticket, isDetail = false }: TicketProps) => {
-  const { user } = await getAuth();
-  const isTicketOwner = isOwner(user, ticket);
-  const editButton = isTicketOwner ? <EditButton ticketId={ticket.id} /> : null;
+export const TicketItem = ({
+  ticket,
+  comments,
+  isDetail = false,
+}: TicketProps) => {
+  const editButton = ticket.idOwner ? (
+    <EditButton ticketId={ticket.id} />
+  ) : null;
 
   const detailButton = <DetailButton ticketId={ticket.id} />;
 
-  const moreMenu = isTicketOwner ? (
+  const moreMenu = ticket.idOwner ? (
     <TicketMoreMenu
       ticket={ticket}
       trigger={
@@ -70,7 +73,7 @@ export const TicketItem = async ({ ticket, isDetail = false }: TicketProps) => {
           </CardContent>
           <CardFooter className="flex justify-between">
             <p className="text-sm text-muted-foreground">
-              {ticket.deadline} by {ticket.user.username}
+              {format(ticket.deadline, "dd.MM.yyyy")} by {ticket.user.username}
             </p>
             <p className="text-sm text-muted-foreground">
               {toCurrencyFromCent(ticket.bounty)} €
@@ -91,7 +94,7 @@ export const TicketItem = async ({ ticket, isDetail = false }: TicketProps) => {
           )}
         </div>
       </div>
-      {isDetail && <Comments ticketId={ticket.id} />}
+      {comments}
     </div>
   );
 };
