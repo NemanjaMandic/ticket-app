@@ -1,7 +1,7 @@
 import { User as AuthUser } from "lucia";
 
 type Entity = {
-  userId: string;
+  userId: string | null;
 };
 export const isOwner = (
   authUser: AuthUser | null | undefined,

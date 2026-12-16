@@ -17,6 +17,7 @@ import { LucideMoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getAuth } from "@/features/auth/queries/getAuth";
 import { isOwner } from "@/features/auth/utils/isOwner";
+import { Comments } from "@/features/comment/components/Comments";
 
 export type TicketProps = {
   ticket: Prisma.TicketGetPayload<{
@@ -44,50 +45,53 @@ export const TicketItem = async ({ ticket, isDetail = false }: TicketProps) => {
   ) : null;
   return (
     <div
-      className={clsx("flex w-full gap-x-1", {
+      className={clsx("flex flex-col w-full gap-y-4", {
         "max-w-[420px]": !isDetail,
         "max-w-[650px]": isDetail,
       })}
     >
-      <Card className="w-full">
-        <CardHeader>
-          <CardTitle className="flex gap-x-2">
-            <>{TICKET_ICONS[ticket.status]}</>
-            <span>{ticket.title}</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <span
-            className={clsx("text-sm text-slate-500", {
-              "line-through": ticket.status === "DONE",
-              "line-clamp-3": !isDetail,
-            })}
-          >
-            {ticket.content}
-          </span>
-        </CardContent>
-        <CardFooter className="flex justify-between">
-          <p className="text-sm text-muted-foreground">
-            {ticket.deadline} by {ticket.user.username}
-          </p>
-          <p className="text-sm text-muted-foreground">
-            {toCurrencyFromCent(ticket.bounty)} €
-          </p>
-        </CardFooter>
-      </Card>
-      <div className="flex flex-col gap-y-1">
-        {isDetail ? (
-          <>
-            {editButton}
-            {moreMenu}
-          </>
-        ) : (
-          <>
-            {detailButton}
-            {editButton}
-          </>
-        )}
+      <div className="flex gap-x-2">
+        <Card className="w-full">
+          <CardHeader>
+            <CardTitle className="flex gap-x-2">
+              <>{TICKET_ICONS[ticket.status]}</>
+              <span>{ticket.title}</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <span
+              className={clsx("text-sm text-slate-500", {
+                "line-through": ticket.status === "DONE",
+                "line-clamp-3": !isDetail,
+              })}
+            >
+              {ticket.content}
+            </span>
+          </CardContent>
+          <CardFooter className="flex justify-between">
+            <p className="text-sm text-muted-foreground">
+              {ticket.deadline} by {ticket.user.username}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {toCurrencyFromCent(ticket.bounty)} €
+            </p>
+          </CardFooter>
+        </Card>
+        <div className="flex flex-col gap-y-1">
+          {isDetail ? (
+            <>
+              {editButton}
+              {moreMenu}
+            </>
+          ) : (
+            <>
+              {detailButton}
+              {editButton}
+            </>
+          )}
+        </div>
       </div>
+      {isDetail && <Comments ticketId={ticket.id} />}
     </div>
   );
 };
