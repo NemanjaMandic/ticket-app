@@ -40,7 +40,9 @@ export default async function TicketPage({ params }: TicketPageProps) {
       <div className="flex justify-center animate-fade-from-top">
         <TicketItem
           ticket={foundTicket}
-          comments={<Comments ticketId={ticketId} comments={comments} />}
+          comments={
+            <Comments ticketId={ticketId} paginatedComments={comments} />
+          }
           isDetail
         />
       </div>

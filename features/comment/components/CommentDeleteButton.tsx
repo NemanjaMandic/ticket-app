@@ -4,7 +4,13 @@ import { LucideTrash } from "lucide-react";
 import { deleteComment } from "../actions/deleteComment";
 import { useConfirmDialog } from "@/features/ticket/components/ConfirmDialog/useConfirmDialog";
 
-export const CommentDeleteButton = ({ id }: { id: string }) => {
+export const CommentDeleteButton = ({
+  id,
+  onDeleteComment,
+}: {
+  id: string;
+  onDeleteComment?: (commentId: string) => void;
+}) => {
   const [deleteButton, deleteDialog] = useConfirmDialog({
     action: deleteComment.bind(null, id),
     trigger: (
@@ -12,6 +18,11 @@ export const CommentDeleteButton = ({ id }: { id: string }) => {
         <LucideTrash className="h-4 w-4" />
       </Button>
     ),
+    onSuccess: () => {
+      if (onDeleteComment) {
+        onDeleteComment(id);
+      }
+    },
   });
   return (
     <>
